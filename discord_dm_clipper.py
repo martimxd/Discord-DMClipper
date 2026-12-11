@@ -562,6 +562,15 @@ class DiscordDMClipperClient(discord.Client):
         log.info("Discord DM Clipper v%s: logged in as %s. Waiting for !join in a group DM.", VERSION, self.user)
         if self.maintenance_task is None or self.maintenance_task.done():
             self.maintenance_task = asyncio.create_task(self._maintenance())
+        await self._set_project_presence()
+
+    async def on_resumed(self):
+        await self._set_project_presence()
+
+    async def _set_project_presence(self):
+        await self.change_presence(
+            activity=discord.CustomActivity(name="Discord Clipper github.com/martimxd")
+        )
 
     async def _maintenance(self):
         while not self.is_closed():
@@ -873,7 +882,8 @@ class DiscordDMClipperClient(discord.Client):
             await message.channel.send(
                 "Joined. Screen-share and conversation buffering is active: !clip saves up to 60 seconds at 720p30 with everyone's voices. "
                 "!screenshot captures a screen share; !pic captures a camera; !voice saves up to 60 seconds of conversation. "
-                "Temporary buffers expire after 20 minutes; !leave stops recording."
+                "Temporary buffers expire after 20 minutes; !leave stops recording.\n"
+                "https://github.com/martimxd"
             )
             await self._discover_streams()
 
